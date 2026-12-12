@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -48,30 +48,27 @@ class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#050816] p-4">
-          <div className="max-w-2xl w-full bg-[#0a0a1a]/80 backdrop-blur-sm border border-[#FFA500]/20 rounded-xl p-8 text-center">
-            <h1 className="text-3xl font-bold text-white mb-4">
-              Something went wrong
-            </h1>
-            <p className="text-gray-400 mb-6">
-              An error occurred while loading the page. Please try reloading.
+        <div className="flex min-h-screen items-center justify-center bg-canvas p-5">
+          <div className="w-full max-w-xl rounded-2xl border border-line p-8">
+            <h1 className="type-heading text-ink">This page didn&apos;t load</h1>
+            <p className="mt-3 text-ink-soft">
+              Something went wrong while loading the page. Reload to try again.
             </p>
             {this.state.error && (
-              <details className="text-left mb-6 bg-[#050816]/50 p-4 rounded-lg">
-                <summary className="cursor-pointer text-[#FFA500] mb-2 font-semibold">
-                  Error Details
-                </summary>
-                <pre className="text-xs text-gray-400 overflow-auto">
+              <details className="mt-6 rounded-lg bg-mist p-4">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">Error details</summary>
+                <pre className="mt-2 overflow-auto text-xs text-ink-soft">
                   {this.state.error.toString()}
                   {this.state.errorInfo?.componentStack}
                 </pre>
               </details>
             )}
             <button
+              type="button"
               onClick={this.handleReload}
-              className="px-6 py-3 bg-gradient-to-r from-[#FFD700] via-[#FFA500] to-[#FF4500] text-black rounded-full font-semibold hover:opacity-90 transition-opacity"
+              className="mt-6 rounded-lg bg-ink px-5 py-3 font-semibold text-canvas transition-colors hover:bg-ink/90"
             >
-              Reload Page
+              Reload page
             </button>
           </div>
         </div>

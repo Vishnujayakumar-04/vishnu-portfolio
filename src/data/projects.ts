@@ -1,53 +1,47 @@
+// Source: Vishnu_J_DevOps_Engineer_Resume.pdf (December 2026).
+
 export interface Project {
-  title: string;
-  category: string;
-  description: string;
-  tech: string[];
-  github?: string;
-  live?: string;
+  name: string;
+  tagline: string;
+  dates: string;
+  /** A live status, shown as a badge. Only when it's true today. */
   status?: string;
+  /** Two sentences at most: each project is kept short. */
+  summary: string;
+  tech: string[];
+  /** The path traffic or data takes, left to right. Only where the summary states it. */
+  flow?: string[];
+  github?: string;
 }
 
 export const projects: Project[] = [
   {
-    title: 'Mangola – AWS E-Commerce Deployment',
-    category: 'Cloud Infrastructure',
-    description:
-      'Deployed a scalable e-commerce platform on AWS using EC2 instances, RDS for database management, S3 for static assets, CloudFront CDN for global delivery, and Route 53 for DNS management. Containerized with Docker and automated CI/CD pipeline via Jenkins.',
-    tech: ['AWS', 'EC2', 'RDS', 'S3', 'CloudFront', 'Route 53', 'Docker', 'Jenkins'],
+    name: 'Wazuh SIEM monitoring',
+    tagline: 'Security monitoring on AWS',
+    dates: 'Sep – Nov 2026',
+    status: 'In production',
+    summary:
+      'Deployed Wazuh on EC2 and enrolled 80+ company laptops and servers. Added file integrity rules with email alerts, and secured the server with SSM, KMS and S3 backups.',
+    tech: ['Wazuh', 'EC2', 'SSM', 'KMS', 'IAM', 'S3'],
+    flow: ['80+ endpoints', 'Wazuh agents', 'Wazuh manager on EC2', 'Email alerts'],
+  },
+  {
+    name: 'Mangola',
+    tagline: 'E-commerce deployment on AWS',
+    dates: 'Mar 2026',
+    summary:
+      'A PHP e-commerce site on EC2 with Auto Scaling and a load balancer, backed by a multi-AZ RDS MySQL database. CloudFront and S3 serve static files.',
+    tech: ['EC2', 'Auto Scaling', 'ELB', 'RDS', 'CloudFront', 'Route 53'],
+    flow: ['Route 53', 'Load balancer', 'EC2 Auto Scaling', 'RDS MySQL (multi-AZ)'],
     github: 'https://github.com/Vishnujayakumar-04',
   },
   {
-    title: 'TrekBuddy – AI Tourism Platform',
-    category: 'Full-Stack / AI',
-    description:
-      'Full-stack AI-powered travel planning platform with Groq LLM integration for intelligent trip recommendations. Built with Next.js and TypeScript, deployed on Vercel with Firebase backend for real-time data management.',
-    tech: ['Next.js', 'TypeScript', 'Firebase', 'Groq AI', 'Tailwind CSS', 'Vercel'],
+    name: 'TrekBuddy',
+    tagline: 'AI-powered tourism platform',
+    dates: 'Dec 2025 – Apr 2026',
+    summary:
+      'A cross-platform travel app with AI trip planning and a travel-assistant chatbot, built with React Native, Next.js and Firebase.',
+    tech: ['React Native', 'Next.js', 'TypeScript', 'Firebase', 'Groq API'],
     github: 'https://github.com/Vishnujayakumar-04',
-  },
-  {
-    title: 'SUNTIME – Smart UV Tracking App',
-    category: 'Mobile / ML',
-    description:
-      'React Native mobile application using TensorFlow Lite for real-time UV exposure tracking and personalized health recommendations. Features location-based sun data, exposure timers, and push notification alerts.',
-    tech: ['React Native', 'Expo', 'TensorFlow Lite', 'Firebase', 'TypeScript'],
-    github: 'https://github.com/Vishnujayakumar-04',
-  },
-  {
-    title: 'Real-Time Object Detection',
-    category: 'AI / Computer Vision',
-    description:
-      'Computer vision system using TensorFlow for real-time object identification and tracking in live video streams. Implemented custom detection models with optimized inference pipelines for edge deployment.',
-    tech: ['TensorFlow', 'Python', 'OpenCV', 'Computer Vision', 'NumPy'],
-    github: 'https://github.com/Vishnujayakumar-04',
-  },
-  {
-    title: 'PUDoCS – University Management System',
-    category: 'Mobile Application',
-    description:
-      'Centralized mobile app for the Computer Science Department of Pondicherry University. Role-based access for students, staff, and office with timetable management, notices, and admin controls.',
-    tech: ['React Native', 'Expo', 'TypeScript', 'Firebase', 'Firestore'],
-    github: 'https://github.com/Vishnujayakumar-04/PUDoCS',
-    status: 'In Progress',
   },
 ];

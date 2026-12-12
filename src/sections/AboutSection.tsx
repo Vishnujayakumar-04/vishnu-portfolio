@@ -1,69 +1,83 @@
-import { motion } from 'framer-motion';
-import SectionHeading from '../components/SectionHeading';
+import type { ReactNode } from 'react';
+import Section from '../components/Section';
+import Reveal from '../components/Reveal';
+import Terminal from '../components/Terminal';
+import { profile } from '../data/profile';
 
-const AboutSection = () => {
-  return (
-    <section id="about" className="py-20 sm:py-28">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <SectionHeading
-          title="About Me"
-          subtitle="M.Sc. Computer Science graduate from Pondicherry University with a passion for building scalable cloud infrastructure and automating deployment workflows."
-        />
+/* YAML colouring: keys in blueprint blue, punctuation dimmed, values in white. */
+const Key = ({ children }: { children: ReactNode }) => <span className="text-accent-bright">{children}</span>;
+const Dim = ({ children }: { children: ReactNode }) => <span className="text-white/40">{children}</span>;
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="space-y-5"
-          >
-            <p className="text-gray-400 text-sm sm:text-[15px] leading-relaxed">
-              I'm a Cloud & DevOps Engineer focused on AWS infrastructure, container orchestration, 
-              and CI/CD pipeline automation. I enjoy designing systems that are reliable, 
-              scalable, and easy to maintain.
-            </p>
-            <p className="text-gray-400 text-sm sm:text-[15px] leading-relaxed">
-              My experience spans deploying production workloads on AWS (EC2, RDS, S3, CloudFront), 
-              containerizing applications with Docker, orchestrating with Kubernetes, and automating 
-              infrastructure using Terraform and Ansible. I also build full-stack applications 
-              using React, Next.js, and Node.js.
-            </p>
-            <p className="text-gray-400 text-sm sm:text-[15px] leading-relaxed">
-              I'm actively seeking roles in Cloud Engineering, DevOps, and Infrastructure — 
-              where I can contribute to building and maintaining robust deployment pipelines 
-              and cloud-native architectures.
-            </p>
-          </motion.div>
+const field = (key: string, value: string, indent = '') => (
+  <>
+    {indent}
+    <Key>{key}</Key>
+    <Dim>: </Dim>
+    <span className="text-white/90">{value}</span>
+  </>
+);
+const parent = (key: string) => (
+  <>
+    <Key>{key}</Key>
+    <Dim>:</Dim>
+  </>
+);
+const item = (value: string) => (
+  <>
+    {'  '}
+    <Dim>- </Dim>
+    <span className="text-white/90">{value}</span>
+  </>
+);
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="space-y-4"
-          >
-            {[
-              { label: 'Focus Areas', value: 'AWS, DevOps, CI/CD, Containerization' },
-              { label: 'Education', value: 'M.Sc. Computer Science — Pondicherry University' },
-              { label: 'Location', value: 'Puducherry, India' },
-              { label: 'Languages', value: 'English, Tamil' },
-            ].map((item, i) => (
-              <div
-                key={i}
-                className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06]"
-              >
-                <span className="text-[#FFD700] text-sm font-semibold shrink-0 sm:w-32">
-                  {item.label}
-                </span>
-                <span className="text-gray-300 text-sm">{item.value}</span>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-};
+const yaml: ReactNode[] = [
+  field('name', profile.name),
+  field('role', profile.title),
+  field('location', profile.shortLocation),
+  parent('current'),
+  field('title', 'DevOps Engineer Intern', '  '),
+  field('company', 'Lex Carta (JustAct)', '  '),
+  field('education', 'M.Sc. Computer Science'),
+  field('languages', '[Tamil, English]'),
+  parent('open_to'),
+  ...profile.lookingFor.map(item),
+];
+
+const srText = (
+  <dl>
+    <dt>Based in</dt>
+    <dd>{profile.shortLocation}</dd>
+    <dt>Currently</dt>
+    <dd>DevOps Engineer Intern, Lex Carta (JustAct)</dd>
+    <dt>Education</dt>
+    <dd>M.Sc. Computer Science</dd>
+    <dt>Languages</dt>
+    <dd>Tamil, English</dd>
+    <dt>Open to</dt>
+    <dd>{profile.lookingFor.join(', ')} roles</dd>
+  </dl>
+);
+
+const AboutSection = () => (
+  <Section id="about" title="About me">
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+      <Reveal>
+        <p className="text-[1.5rem] font-semibold leading-[1.4] tracking-tight text-white sm:text-[1.75rem]">
+          I&apos;m a DevOps engineer from Chennai. I like making deployments reliable and keeping cloud systems secure
+          and easy to monitor.
+        </p>
+        <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-white/70">
+          I work as a DevOps Engineer Intern at Lex Carta (JustAct), mostly with AWS, GitLab CI/CD and Wazuh SIEM.
+          Before that I finished an M.Sc. in Computer Science at Pondicherry University, and I keep learning by building
+          my own projects on AWS.
+        </p>
+      </Reveal>
+
+      <Reveal delay={0.1}>
+        <Terminal title="~/profile.yaml" command="cat profile.yaml" lines={yaml} srText={srText} />
+      </Reveal>
+    </div>
+  </Section>
+);
 
 export default AboutSection;

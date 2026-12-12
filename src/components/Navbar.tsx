@@ -1,156 +1,160 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import resumePdf from '../../assets/Vishnu_Resume.pdf';
+import Brand from './Brand';
+import { RESUME_URL } from '../data/profile';
 
-const navLinks = [
-  { name: 'About', href: '#about' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Certifications', href: '#certifications' },
-  { name: 'Contact', href: '#contact' },
+const links = [
+  { label: 'About', id: 'about' },
+  { label: 'Experience', id: 'experience' },
+  { label: 'Skills', id: 'skills' },
+  { label: 'Projects', id: 'projects' },
+  { label: 'Education', id: 'education' },
+  { label: 'Contact', id: 'contact' },
 ];
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+  const [active, setActive] = useState('');
+  const { scrollYProgress } = useScroll();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-
-      // Determine active section
-      const sections = navLinks.map((l) => l.href.substring(1));
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.getBoundingClientRect().top <= 120) {
-          setActiveSection(sections[i]);
-          break;
-        }
+    // Scroll events can fire several times a frame; measure at most once per frame.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 8);
+      let current = '';
+      for (const { id } of links) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 120) current = id;
       }
+      setActive(current);
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  const scrollTo = (href: string) => {
-    setIsOpen(false);
-    const id = href.substring(1);
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? 'py-3'
-          : 'py-5'
+    <header
+      className={`on-ink sticky top-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || open ? 'border-white/10' : 'border-transparent'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div
-          className={`flex items-center justify-between rounded-2xl px-5 py-2.5 transition-all duration-500 ${
-            scrolled
-              ? 'bg-[#0a0a1a]/70 backdrop-blur-xl border border-white/[0.06] shadow-2xl shadow-black/40'
-              : 'bg-transparent'
-          }`}
-        >
-          {/* Logo */}
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="text-2xl font-bold shrink-0 cursor-pointer"
-          >
-            <span className="font-dancing text-3xl bg-gradient-to-r from-[#FFD700] via-[#FFA500] to-[#FF4500] text-transparent bg-clip-text hover:scale-105 transition-transform inline-block">
-              Vishnu J
-            </span>
-          </button>
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <a href="#top" className="group rounded-lg" onClick={() => setOpen(false)}>
+          <Brand />
+        </a>
 
-          {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => scrollTo(link.href)}
-                className={`relative px-4 py-2 text-sm font-medium tracking-wide rounded-xl transition-all duration-300 ${
-                  activeSection === link.href.substring(1)
-                    ? 'text-[#FFD700]'
-                    : 'text-gray-400 hover:text-white'
+        <ul className="hidden items-center gap-1 md:flex">
+          {links.map(({ label, id }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                aria-current={active === id ? 'location' : undefined}
+                className={`relative block rounded-md px-3 py-2 text-[0.9375rem] font-medium transition-colors ${
+                  active === id ? 'text-white' : 'text-white/70 hover:text-white'
                 }`}
               >
-                {link.name}
-                {activeSection === link.href.substring(1) && (
-                  <motion.div
-                    layoutId="activeNav"
-                    className="absolute inset-0 rounded-xl bg-white/[0.05]"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                {label}
+                {active === id && (
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-signal-bright"
+                    transition={{ type: 'spring', stiffness: 420, damping: 36 }}
                   />
                 )}
-              </button>
-            ))}
-            <a
-              href={resumePdf}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-3 px-5 py-2 text-sm font-semibold tracking-wide rounded-xl bg-gradient-to-r from-[#FFD700] via-[#FFA500] to-[#FF4500] text-black hover:opacity-90 transition-opacity"
-            >
-              Resume
-            </a>
-          </div>
+              </a>
+            </li>
+          ))}
+        </ul>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2 text-gray-400 hover:text-white"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
+        <div className="flex items-center gap-2">
+          <a
+            href={RESUME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-ink sm:inline-flex"
           >
-            {isOpen ? <X size={22} /> : <Menu size={22} />}
+            Resume
+          </a>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="-mr-2 rounded-md p-2 text-white md:hidden"
+          >
+            {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
+      </nav>
 
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              className="md:hidden mt-2 rounded-2xl bg-[#0a0a1a]/90 backdrop-blur-xl border border-white/[0.06] shadow-2xl overflow-hidden"
-            >
-              <div className="p-4 space-y-1">
-                {navLinks.map((link) => (
-                  <button
-                    key={link.name}
-                    onClick={() => scrollTo(link.href)}
-                    className={`block w-full text-left px-4 py-3 text-sm font-medium rounded-xl transition-colors ${
-                      activeSection === link.href.substring(1)
-                        ? 'text-[#FFD700] bg-white/[0.05]'
-                        : 'text-gray-400 hover:text-white hover:bg-white/[0.03]'
+      {/* Reading progress along the bottom edge of the bar. */}
+      <motion.span
+        aria-hidden="true"
+        style={{ scaleX: scrollYProgress }}
+        className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-signal-bright"
+      />
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            // Fade + slide only: animating height to/from 'auto' makes framer-motion measure
+            // and restore the scroll position, which cancels the scroll to the tapped section.
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            // Overlays the page instead of pushing the content down.
+            className="absolute inset-x-0 top-full overflow-hidden border-y border-white/10 bg-ink-deep shadow-[0_24px_40px_-24px_rgba(0,0,0,0.6)] md:hidden"
+          >
+            <ul className="mx-auto max-w-6xl px-5 py-3 sm:px-8">
+              {links.map(({ label, id }) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    onClick={() => setOpen(false)}
+                    aria-current={active === id ? 'location' : undefined}
+                    className={`block rounded-md py-3 text-lg font-medium ${
+                      active === id ? 'text-white' : 'text-white/70'
                     }`}
                   >
-                    {link.name}
-                  </button>
-                ))}
+                    {label}
+                  </a>
+                </li>
+              ))}
+              <li className="pb-2 pt-3">
                 <a
-                  href={resumePdf}
+                  href={RESUME_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block w-full text-center mt-2 px-4 py-3 text-sm font-semibold rounded-xl bg-gradient-to-r from-[#FFD700] via-[#FFA500] to-[#FF4500] text-black"
+                  className="flex justify-center rounded-lg bg-white px-4 py-3 font-semibold text-ink"
                 >
                   Resume
                 </a>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </nav>
+              </li>
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 };
 

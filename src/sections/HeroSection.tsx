@@ -1,132 +1,210 @@
-import { motion } from 'framer-motion';
-import { ArrowDown } from 'lucide-react';
-import resumePdf from '../../assets/Vishnu_Resume.pdf';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import { ArrowUpRight, Download, Mail } from 'lucide-react';
+import NetworkCanvas from '../components/NetworkCanvas';
+import { GithubMark, LinkedinMark } from '../components/BrandIcons';
+import { RESUME_DOWNLOAD_NAME, RESUME_URL, profile } from '../data/profile';
 
-const HeroSection = () => {
-  const scrollToProjects = () => {
-    const el = document.getElementById('projects');
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-  };
+const ease = [0.22, 1, 0.36, 1] as const;
 
-  const scrollToContact = () => {
-    const el = document.getElementById('contact');
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
+const social = [
+  { label: 'GitHub', href: profile.github, icon: <GithubMark className="size-[18px]" /> },
+  { label: 'LinkedIn', href: profile.linkedin, icon: <LinkedinMark className="size-[18px]" /> },
+  { label: 'Email', href: `mailto:${profile.email}`, icon: <Mail size={18} aria-hidden="true" /> },
+];
+
+/** Icon-and-name links with an underline that slides in on hover. */
+const SocialLinks = () => (
+  <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+    <p className="flex items-center gap-3 text-sm font-medium text-white/55">
+      <span className="h-px w-10 bg-white/30" aria-hidden="true" />
+      Find me on
+    </p>
+    <ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      {social.map(({ label, href, icon }) => {
+        const external = href.startsWith('http');
+        return (
+          <li key={label}>
+            <a
+              href={href}
+              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="group inline-flex items-center gap-2 font-semibold text-white/85 transition-colors hover:text-white"
+            >
+              {icon}
+              <span className="relative">
+                {label}
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1 left-0 h-0.5 w-full origin-left scale-x-0 rounded-full bg-signal-bright transition-transform duration-300 group-hover:scale-x-100"
+                />
+              </span>
+              {external && (
+                <ArrowUpRight
+                  size={15}
+                  aria-hidden="true"
+                  className="text-white/45 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
+                />
+              )}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+);
+
+const spring = { stiffness: 140, damping: 18, mass: 0.6 };
+
+/*
+  The portrait as a 3D card. With a mouse it tilts towards the pointer and a
+  glare follows it; the layers behind it (a colour plate and two dot grids)
+  sit at different depths, so they shift against the photo as it turns.
+  Without a mouse (phones) it sways gently on its own. Under reduced motion
+  it stays flat and still.
+*/
+const Portrait = ({ ready }: { ready: boolean }) => {
+  const reduce = useReducedMotion();
+  const card = useRef<HTMLDivElement>(null);
+  // The sway repaints the photo and its glare every frame, so it only runs while the portrait is on screen.
+  const onScreen = useInView(card);
+  const [pointerInside, setPointerInside] = useState(false);
+
+  // Pointer position over the card, from -0.5 to 0.5 on each axis.
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-16, 16]), spring);
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [13, -13]), spring);
+  const glareX = useTransform(px, [-0.5, 0.5], ['10%', '90%']);
+  const glareY = useTransform(py, [-0.5, 0.5], ['10%', '90%']);
+  const glare = useMotionTemplate`radial-gradient(circle at ${glareX} ${glareY}, rgb(255 255 255 / 0.45), transparent 55%)`;
+
+  // Idle sway while no mouse is over the card and it's in view.
+  useEffect(() => {
+    if (reduce || pointerInside || !onScreen) return;
+    const swayX = animate(px, [-0.2, 0.2], { duration: 5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' });
+    const swayY = animate(py, [0.12, -0.12], { duration: 6.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' });
+    return () => {
+      swayX.stop();
+      swayY.stop();
+    };
+  }, [reduce, pointerInside, onScreen, px, py]);
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduce || e.pointerType !== 'mouse' || !card.current) return;
+    const r = card.current.getBoundingClientRect();
+    px.set(Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5)));
+    py.set(Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5)));
   };
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Subtle background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#050816] via-[#0a0f25] to-[#050816]" />
-      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-[#FFD700]/[0.03] rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-[#FF4500]/[0.03] rounded-full blur-3xl" />
+    <motion.figure
+      initial={{ opacity: 0, y: 16 }}
+      animate={ready ? { opacity: 1, y: 0 } : undefined}
+      transition={{ duration: 0.8, delay: 0.15, ease }}
+      className="relative isolate mx-auto w-full max-w-[16rem] [perspective:1100px] sm:max-w-[19rem] lg:mr-0 lg:max-w-[22rem]"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setPointerInside(true)}
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => {
+        setPointerInside(false);
+        px.set(0);
+        py.set(0);
+      }}
+    >
+      <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[3rem] bg-accent/40 blur-3xl" />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center pt-24 pb-12">
-          {/* Left Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            <p className="text-gray-400 text-sm sm:text-base font-medium tracking-wide mb-3">
-              Hi, I'm
-            </p>
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-4">
-              <span className="font-dancing bg-gradient-to-r from-[#FFD700] via-[#FFA500] to-[#FF4500] text-transparent bg-clip-text">
-                Vishnu J
-              </span>
-            </h1>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-white/90 mb-6">
-              Cloud & DevOps Engineer
-            </h2>
-            <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-lg mb-8">
-              M.Sc. Computer Science graduate focused on AWS Cloud infrastructure,
-              DevOps automation, CI/CD pipelines, containerization, and scalable
-              deployment workflows. Building reliable, production-grade systems.
-            </p>
+      <motion.div
+        ref={card}
+        style={reduce ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        className="relative"
+      >
+        {/* Depth layers behind the photo. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 rounded-[2rem] bg-linear-to-br from-accent/80 to-signal/60 [transform:translateZ(-60px)_translate(18px,18px)]"
+        />
+        <div aria-hidden="true" className="dot-pattern absolute -bottom-8 -left-8 size-32 [transform:translateZ(-40px)] sm:size-40" />
+        <div aria-hidden="true" className="dot-pattern absolute -right-8 -top-8 size-24 opacity-60 [transform:translateZ(-40px)] sm:size-28" />
 
-            {/* CTAs */}
-            <div className="flex flex-wrap gap-3">
-              <button
-                onClick={scrollToProjects}
-                className="px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#FFD700] via-[#FFA500] to-[#FF4500] text-black hover:opacity-90 hover:shadow-lg hover:shadow-[#FFA500]/20 transition-all duration-300"
-              >
-                View Projects
-              </button>
-              <a
-                href={resumePdf}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 rounded-xl text-sm font-semibold border border-white/[0.12] text-white hover:border-[#FFD700]/40 hover:text-[#FFD700] transition-all duration-300"
-              >
-                Download Resume
-              </a>
-              <button
-                onClick={scrollToContact}
-                className="px-6 py-3 rounded-xl text-sm font-semibold border border-white/[0.12] text-white hover:border-[#FFD700]/40 hover:text-[#FFD700] transition-all duration-300"
-              >
-                Contact Me
-              </button>
-            </div>
-          </motion.div>
-
-          {/* Right — Profile Image */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="flex justify-center lg:justify-end"
-          >
-            <div className="relative w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80">
-              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-[#FFD700] via-[#FFA500] to-[#FF4500] p-[2px]">
-                <div className="rounded-full overflow-hidden w-full h-full bg-[#050816]">
-                  <img
-                    src="/assets/Profile.jpg"
-                    alt="Vishnu J — Cloud & DevOps Engineer"
-                    className="w-full h-full object-cover object-center scale-150"
-                    style={{ objectPosition: 'center 50%' }}
-                    loading="eager"
-                  />
-                </div>
-              </div>
-              {/* Subtle glow */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-[#FFD700]/10 via-[#FFA500]/10 to-[#FF4500]/10 blur-2xl -z-10" />
-            </div>
-          </motion.div>
+        {/* The photo, in a thin blue-to-green frame, with a glare that follows the pointer. */}
+        <div className="rounded-[2rem] bg-linear-to-br from-accent-bright/90 via-white/15 to-signal-bright/80 p-[3px] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.85)] [transform:translateZ(0)]">
+          <div className="relative overflow-hidden rounded-[calc(2rem-3px)] bg-canvas">
+            <picture>
+              <source srcSet="/assets/vishnu-portrait.webp" type="image/webp" />
+              <img
+                src="/assets/vishnu-portrait.jpg"
+                alt="Vishnu J in a navy suit and tie"
+                width={411}
+                height={529}
+                fetchPriority="high"
+                className="block aspect-[411/529] w-full object-cover"
+              />
+            </picture>
+            {!reduce && (
+              <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ background: glare }} />
+            )}
+          </div>
         </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="flex justify-center pb-8"
-        >
-          <motion.button
-            onClick={() => {
-              const el = document.getElementById('about');
-              if (el) {
-                const top = el.getBoundingClientRect().top + window.scrollY - 80;
-                window.scrollTo({ top, behavior: 'smooth' });
-              }
-            }}
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="text-gray-600 hover:text-gray-400 transition-colors"
-            aria-label="Scroll down"
-          >
-            <ArrowDown size={20} />
-          </motion.button>
-        </motion.div>
-      </div>
-    </section>
+      </motion.div>
+    </motion.figure>
   );
 };
+
+/** `ready` holds the entrance back while the welcome screen is still covering the page. */
+const HeroSection = ({ ready = true }: { ready?: boolean }) => (
+  <section id="top" aria-label="Introduction" className="on-ink relative isolate overflow-hidden">
+    <div className="blueprint-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
+    <NetworkCanvas className="network-fade -z-10" density={0.45} />
+    <div
+      className="pointer-events-none absolute -right-40 -top-40 -z-10 size-[38rem] rounded-full bg-accent/20 blur-[130px]"
+      aria-hidden="true"
+    />
+
+    <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 pb-20 pt-14 sm:px-8 md:pb-24 md:pt-20 lg:grid-cols-[1.25fr_1fr] lg:pb-28 lg:pt-24">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={ready ? { opacity: 1, y: 0 } : undefined}
+        transition={{ duration: 0.7, ease }}
+      >
+        <p className="text-xl font-medium text-white/75">Hi, I&apos;m</p>
+        <h1 className="type-display mt-1 text-white">{profile.name}</h1>
+        <p className="mt-4 text-2xl font-bold tracking-tight text-accent-bright sm:text-[1.875rem]">{profile.title}</p>
+        <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-white/72">
+          I deploy and look after applications on AWS, automate releases with CI/CD, and keep systems secure and
+          monitored. Currently a DevOps Engineer Intern at Lex Carta, Chennai.
+        </p>
+
+        <div className="mt-9 flex flex-wrap items-center gap-3">
+          <a
+            href={RESUME_URL}
+            download={RESUME_DOWNLOAD_NAME}
+            className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 font-semibold text-ink transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-white/90"
+          >
+            <Download size={18} strokeWidth={2.25} aria-hidden="true" />
+            Download resume
+          </a>
+          <a
+            href="#contact"
+            className="inline-flex items-center rounded-lg border border-white/35 px-5 py-3 font-semibold text-white transition-[border-color,transform] hover:-translate-y-0.5 hover:border-white"
+          >
+            Contact me
+          </a>
+        </div>
+
+        <SocialLinks />
+      </motion.div>
+
+      <Portrait ready={ready} />
+    </div>
+  </section>
+);
 
 export default HeroSection;

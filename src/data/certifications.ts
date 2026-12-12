@@ -1,33 +1,47 @@
+// Source: Vishnu_J_DevOps_Engineer_Resume.pdf (December 2026).
+
 export interface Certification {
   title: string;
-  issuer: string;
+  issuer?: string;
+  dates: string;
+  detail: string;
+  /** A scan of the certificate in public/assets, shown in a lightbox. */
   image?: string;
 }
 
 export const certifications: Certification[] = [
   {
-    title: 'Train to Transformed Data Scientist',
-    issuer: 'Professional Training',
-    image: '/assets/IMG_20250823_214143.jpg',
-  },
-  {
-    title: 'NXT Wave AI Workshop',
-    issuer: 'NXT Wave',
-    image: '/assets/Certificate.png',
+    title: 'AWS and DevOps Training Program',
+    dates: 'Feb – May 2026',
+    detail: 'Hands-on training in AWS, Docker, Jenkins, Kubernetes, Terraform and CI/CD pipelines.',
   },
   {
     title: 'The Joy of Computing Using Python',
-    issuer: 'NPTEL',
+    issuer: 'NPTEL, IIT Madras',
+    dates: 'Jul – Oct 2024',
+    detail: '12-week certification course.',
     image: '/assets/THE JOY OF COMPUTING USING PYTHON.png',
   },
+];
+
+export interface Degree {
+  degree: string;
+  school: string;
+  dates: string;
+  grade: string;
+}
+
+export const education: Degree[] = [
   {
-    title: 'ICT Academy Certificate',
-    issuer: 'ICT Academy',
-    image: '/assets/ICT ACADEMIY CERTIFICATE.png',
+    degree: 'M.Sc. Computer Science',
+    school: 'Pondicherry University, Puducherry',
+    dates: '2024 – 2026',
+    grade: 'CGPA 7.88',
   },
   {
-    title: 'Udemy Certificate',
-    issuer: 'Udemy',
-    image: '/assets/Udemy Certificate.jpg',
+    degree: 'Bachelor of Computer Applications',
+    school: 'Sri Manakula Vinayagar Engineering College, Puducherry',
+    dates: '2021 – 2024',
+    grade: 'CGPA 7.92',
   },
 ];

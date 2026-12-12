@@ -2,26 +2,48 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f1830" />
 
-    <!-- Preconnect for fonts -->
+    <!-- Fonts: Plus Jakarta Sans variable (weight 200–800), JetBrains Mono for terminal and pipeline text -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
+
+    <!-- Hero portrait is the largest above-the-fold image -->
+    <link rel="preload" as="image" href="/assets/vishnu-portrait.webp" type="image/webp" fetchpriority="high">
 
     <!-- SEO -->
-    <title>Vishnu J | Cloud & DevOps Engineer</title>
+    <title>Vishnu J | AWS DevOps Engineer</title>
     <link rel="canonical" href="https://vishnudevops.site" />
-    <meta name="description" content="Portfolio of Vishnu J — Cloud & DevOps Engineer specializing in AWS infrastructure, CI/CD automation, Docker, Kubernetes, and scalable deployment workflows.">
-    <meta name="keywords" content="Cloud Engineer, DevOps Engineer, AWS, Docker, Kubernetes, CI/CD, Vishnu J, Portfolio">
+    <meta name="description" content="Vishnu J is an AWS DevOps engineer in Chennai: GitLab CI/CD, AWS operations on EC2 and ECS, Wazuh SIEM security monitoring, and SOC 2 and ISMS audit evidence.">
     <meta name="author" content="Vishnu J">
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="Vishnu J | Cloud & DevOps Engineer">
-    <meta property="og:description" content="M.Sc. Computer Science graduate focused on AWS Cloud, DevOps automation, CI/CD pipelines, and scalable deployment workflows.">
-    <meta property="og:type" content="website">
+    <!-- Open Graph / social previews -->
+    <meta property="og:type" content="profile">
     <meta property="og:url" content="https://vishnudevops.site">
+    <meta property="og:title" content="Vishnu J | AWS DevOps Engineer">
+    <meta property="og:description" content="DevOps intern at Lex Carta (JustAct), Chennai. CI/CD pipelines, AWS operations, Wazuh SIEM, and SOC 2 and ISMS audit evidence.">
+    <meta property="og:image" content="https://vishnudevops.site/assets/vishnu-portrait.jpg">
+    <meta property="og:image:alt" content="Portrait of Vishnu J">
+    <meta name="twitter:card" content="summary">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Vishnu J",
+        "jobTitle": "AWS DevOps Engineer Intern",
+        "worksFor": { "@type": "Organization", "name": "Lex Carta Private Limited (JustAct)" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Chennai", "addressRegion": "Tamil Nadu", "addressCountry": "IN" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Pondicherry University" },
+        "url": "https://vishnudevops.site",
+        "image": "https://vishnudevops.site/assets/vishnu-portrait.jpg",
+        "sameAs": ["https://github.com/Vishnujayakumar-04", "https://linkedin.com/in/vishnujayakumar04"]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

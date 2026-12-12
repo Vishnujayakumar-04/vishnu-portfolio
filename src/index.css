@@ -1,55 +1,147 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&family=Dancing+Script:wght@400;700&display=swap');
+@import 'tailwindcss';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+  Design tokens. The whole page sits on blueprint navy, like a CI/CD console:
+  white type, blueprint blue for structure, and one green "healthy" signal
+  for anything passed, running or in production.
+*/
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-/* ===== Base Styles ===== */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+  /* The terminal cursor. */
+  --animate-blink: blink 1.1s steps(1, end) infinite;
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  --color-canvas: #ffffff;
+  --color-mist: #f3f5f8;
+  --color-ink: #16203a;
+  --color-ink-deep: #0f1830; /* blueprint bands */
+  --color-ink-soft: #4f5a73;
+  --color-line: #d6dce6;
+  --color-line-strong: #a9b4c6; /* decorative boundaries and connectors */
+  --color-field: #7f8a9e; /* borders of controls: >= 3:1 on canvas and mist */
+  --color-accent: #2c56c9; /* blueprint blue: icons and structure */
+  --color-accent-soft: #e8eefb;
+  --color-signal: #14a05b;
+  --color-signal-ink: #0d7a43;
+  --color-signal-bright: #4ed38e; /* the signal on navy */
+  --color-accent-bright: #8fb0ff; /* blueprint blue on navy */
+  --color-pending: #9a5b00;
+
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+/* Fades the network canvas out towards the edges and away from the hero copy. */
+@utility network-fade {
+  mask-image: radial-gradient(ellipse 75% 95% at 72% 40%, black 20%, transparent 78%);
 }
 
-html,
-body {
-  overflow-x: hidden;
-  background-color: #050816;
-  color: #ffffff;
+/* A drafting grid that fades out towards the edges. Sits behind navy bands. */
+@utility blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse 90% 85% at 60% 35%, black 30%, transparent 85%);
 }
 
-/* ===== Selection ===== */
-::selection {
-  background: rgba(255, 165, 0, 0.25);
-  color: #ffffff;
+/* A small dot grid, used as decoration behind the hero portrait. */
+@utility dot-pattern {
+  background-image: radial-gradient(rgb(255 255 255 / 0.3) 1.2px, transparent 1.5px);
+  background-size: 14px 14px;
 }
 
-/* ===== Scrollbar ===== */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 165, 0, 0.3) transparent;
+/* Frosted glass for cards on navy: a faint light-to-clear wash, a top highlight and a blur of what's behind. */
+@utility glass {
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02) 60%);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.09),
+    0 24px 48px -28px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(14px);
 }
 
-*::-webkit-scrollbar {
-  width: 5px;
+/* Content on navy: light text defaults and a focus ring that stays visible. */
+@utility on-ink {
+  background-color: var(--color-ink-deep);
+  color: var(--color-canvas);
+  --focus-ring: var(--color-signal-bright);
 }
 
-*::-webkit-scrollbar-track {
-  background: transparent;
+/* Type scale: one family, heavy and tightly tracked for headings. */
+@utility type-display {
+  font-size: clamp(3.25rem, 8.5vw, 6rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  word-spacing: 0.06em;
 }
 
-*::-webkit-scrollbar-thumb {
-  background: rgba(255, 165, 0, 0.3);
-  border-radius: 10px;
+@utility type-title {
+  font-size: clamp(2.125rem, 4.5vw, 3.125rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-*::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 165, 0, 0.5);
+@utility type-heading {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+@utility type-label {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  /* The whole page is navy, so overscroll and gaps never flash white. */
+  body {
+    overflow-x: clip;
+    background-color: var(--color-ink-deep);
+    color: var(--color-canvas);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-signal-ink));
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-signal) 22%, transparent);
+    color: var(--color-ink);
+  }
 }
 
 /* ===== Reduced Motion ===== */
